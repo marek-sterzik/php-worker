@@ -25,6 +25,7 @@ slowlog = {{ FPM_SLOW_LOG_FILE }}
 request_slowlog_timeout = 2s
 php_flag[display_errors] = off
 php_admin_value[error_log] = {{ FPM_ERROR_LOG_FILE }}
+php_admin_flag[session.upload_progress.enabled] = off
 php_admin_flag[log_errors] = on
 {{ MAX_BODY_SIZE_PHP_STATEMENT }}
 {{ MEMORY_LIMIT_STATEMENT }}
