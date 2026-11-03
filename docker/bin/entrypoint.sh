@@ -108,6 +108,14 @@ envwrite -o /etc/php/$PHPVER/fpm/php-fpm.conf /etc/php/$PHPVER/fpm/php-fpm.conf.
 touch /var/log/php-fpm.log /var/run/nginx.pid
 chown -R "$SERVER_UID:$SERVER_GID" /var/log/phpfpm /run/php /var/log/php-fpm.log /var/log/nginx /var/cache/nginx /var/run/nginx.pid 
 
+rm -f /etc/ssl/openssl.conf.d/ignore-unexpected-eof.cnf
+envcheck IGNORE_UNEXPECTED_EOF=bool > /dev/null 2>&1 || true
+if [ "$IGNORE_UNEXPECTED_EOF" = "1" ]; then
+    echo "enabling ignore_unexpected_eof patch" 1>&2
+    (cd "/etc/ssl/openssl.conf.d" && ln -s ../ignore-unexpected-eof.cnf ignore-unexpected-eof.cnf)
+elif [ "$IGNORE_UNEXPECTED_EOF" != "0" ]; then
+    echo "Warning: invalid value for IGNORE_UNEXPECTED_EOF flag, ignoring" 1>&2
+fi
 
 if [ -x "/app/bin/docker-boot" -o "/app/bin/docker-boot-root" ]; then
     echo "Booting application..." 1>&2

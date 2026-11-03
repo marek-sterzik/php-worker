@@ -26,6 +26,7 @@ if [ "$WORKER_ENV_BOOTED" != "full" -a "$WORKER_ENV_BOOTED" != "cron" ]; then
     export PERSISTENT_DIR=""
     export MAX_BODY_SIZE=""
     export MEMORY_LIMIT=""
+    export IGNORE_UNEXPECTED_EOF="false"
     export ACCESS_LOG_FILE="/var/log/nginx/access.log"
     export ERROR_LOG_FILE="/var/log/nginx/error.log"
     export FPM_ACCESS_LOG_FILE="/var/log/phpfpm/www.access.log"

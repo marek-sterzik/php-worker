@@ -86,12 +86,18 @@ apt-get -y update -o APT::Key::GPGVCommand=1
 
 DEBIAN_FRONTEND=noninteractive apt-get -y install "${packages[@]}"
 
+###############################################################
 #install_mikenopa_docker_utils
+###############################################################
 /tmp/mikenopa-docker-utils --delete
 
 rm -rf /var/lib/apt/lists/*
 
+
+###############################################################
 # install composer
+###############################################################
+
 curl -fsLS https://getcomposer.org/installer | php -- --install-dir=/usr/bin --filename=composer --version=2.9.3
 
 rm -rf /etc/nginx/conf.d/*
@@ -105,5 +111,47 @@ mkdir -p /run/php /app /persistent /var/log/phpfpm
 
 setcap CAP_NET_BIND_SERVICE=+eip "`which nginx`"
 
+
+###############################################################
+# openssl ignore unexpected eof patch
+###############################################################
+
+find_openssl_conf() {
+    cat "$@" | \
+    sed '/^[[:space:]]*\[.*\][[:space:]]*$/,$d' | \
+    grep '^[[:space:]]*openssl_conf[[:space:]]*=.*$' | \
+    sed 's/#.*$//;s/^[[:space:]]*openssl_conf[[:space:]]*=[[:space:]]*\([^[:space:]]\+\).*$/\1/'
+}
+
+openssl_conf="`find_openssl_conf /etc/ssl/openssl.cnf`"
+
+if [ -z "$openssl_conf" ]; then
+    echo "Error: cannot find openssl_conf section in the openssl config" 1>&2
+    exit 1
+fi
+
+mkdir -p /etc/ssl/openssl.conf.d
+
+cat > /etc/ssl/ignore-unexpected-eof.cnf <<-END
+[$openssl_conf]
+ssl_conf = ssl_sect
+
+[ssl_sect]
+
+system_default = ssl_default_sect
+
+[ssl_default_sect]
+Options = IgnoreUnexpectedEOF
+END
+
+cat >> /etc/ssl/openssl.cnf <<-END
+
+.include /etc/ssl/openssl.conf.d
+END
+
+
+###############################################################
 #last command - remove self
+###############################################################
+
 rm -f "$0"
