@@ -53,8 +53,8 @@ invoke_de() {
     fi
 }
 
-for variant in ${variants[@]}; do
-    for php_version in "${php_versions[@]}"; do
+for php_version in "${php_versions[@]}"; do
+    for variant in ${variants[@]}; do
         suffix="`resolve_variant_var suffix "$variant"`"
         additional_packages="`resolve_variant_var additional_packages "$variant"`"
         additional_php_packages="`resolve_variant_var additional_php_packages "$variant"`"
