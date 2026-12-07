@@ -3,7 +3,7 @@
 set -e
 packages=(ca-certificates gpg nginx openssl "php$PHPVER")
 packages_preinstall=(apt-transport-https gnupg2 iproute2 cron curl)
-php_packages=(fpm cli bcmath common curl dom mysql opcache xdebug xml)
+php_packages=(fpm cli bcmath common curl dom mysql opcache xdebug xml zip)
 forbidden_php_packages=(php8.5-opcache php8.6-opcache)
 
 for pkg in $ADDPKGS; do

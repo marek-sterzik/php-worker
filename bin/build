@@ -11,7 +11,7 @@ additional_php_packages_light=""
 suffix_light="-light"
 
 additional_packages_normal="git openssh-client zip"
-additional_php_packages_normal="dev intl mbstring readline redis sqlite zip gd snmp"
+additional_php_packages_normal="dev intl mbstring readline redis sqlite gd snmp"
 suffix_normal=""
 
 php_versions=(8.6 8.5 8.4 8.3 8.2)
