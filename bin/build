@@ -2,17 +2,39 @@
 
 set -e
 
+cd "`dirname "$0"`/.."
+
 image_normal="mareksterzik/php-worker"
 image_light="mareksterzik/php-worker-light"
 
 additional_packages_light=""
 additional_php_packages_light=""
+suffix_light="-light"
 
 additional_packages_normal="git openssh-client zip"
 additional_php_packages_normal="dev intl mbstring readline redis sqlite zip gd snmp"
+suffix_normal=""
 
 php_versions=(8.6 8.5 8.4 8.3 8.2)
 latest_php_version=8.6
+variants=(normal light)
+
+
+array_output() {
+    local fs
+    local first
+    fs="$1"
+    shift
+    first="1"
+    for item in "$@"; do
+        if [ -z "$first" ]; then
+            echo -n "$fs"
+        else
+            first=""
+        fi
+        echo -n "$item"
+    done
+}
 
 resolve_variant_var() {
     local var
@@ -20,7 +42,8 @@ resolve_variant_var() {
     eval "echo \"\$$var\""
 }
 
-cd "`dirname "$0"`/.."
+
+
 
 no_de_warned=""
 invoke_de() {
@@ -34,25 +57,28 @@ invoke_de() {
         "$@"
     fi
 }
-for variant in normal light; do
+for variant in ${variants[@]}; do
     for php_version in "${php_versions[@]}"; do
         image="`resolve_variant_var image "$variant"`"
+        suffix="`resolve_variant_var suffix "$variant"`"
         additional_packages="`resolve_variant_var additional_packages "$variant"`"
         additional_php_packages="`resolve_variant_var additional_php_packages "$variant"`"
-        echo "Building:" 1>&2
-        echo "  image: $image" 1>&2
-        echo "  php: $php_version" 1>&2
-        echo "  variant: $variant" 1>&2
+        tag="php$php_version$suffix"
         dir="docker-$variant"
-        echo "Building worker for PHP$php_version"
-        tags=(php$php_version)
+        tags=("$tag")
         if [ "$php_version" = "$latest_php_version" ]; then
-            tags+=("latest")
+            tags+=("latest$suffix")
         fi
         build_tag_args=()
+        images=()
         for tag in "${tags[@]}"; do
             build_tag_args+=(-t "$image:$tag")
+            images+=("$image:$tag")
         done
+        echo "Building:" 1>&2
+        echo "  images: `array_output ", " ${images[@]}`" 1>&2
+        echo "  php: $php_version" 1>&2
+        echo "  variant: $variant" 1>&2
         invoke_de docker buildx build --no-cache --platform linux/amd64,linux/arm64 \
             --build-arg PHP_VERSION="$php_version" \
             --build-arg ADDITIONAL_PACKAGES="$additional_packages" \
