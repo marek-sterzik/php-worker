@@ -4,8 +4,7 @@ set -e
 
 cd "`dirname "$0"`/.."
 
-image_normal="mareksterzik/php-worker"
-image_light="mareksterzik/php-worker-light"
+image="mareksterzik/php-worker"
 
 additional_packages_light=""
 additional_php_packages_light=""
@@ -18,7 +17,6 @@ suffix_normal=""
 php_versions=(8.6 8.5 8.4 8.3 8.2)
 latest_php_version=8.6
 variants=(normal light)
-
 
 array_output() {
     local fs
@@ -42,9 +40,6 @@ resolve_variant_var() {
     eval "echo \"\$$var\""
 }
 
-
-
-
 no_de_warned=""
 invoke_de() {
     if which de > /dev/null 2>&1; then
@@ -57,9 +52,9 @@ invoke_de() {
         "$@"
     fi
 }
+
 for variant in ${variants[@]}; do
     for php_version in "${php_versions[@]}"; do
-        image="`resolve_variant_var image "$variant"`"
         suffix="`resolve_variant_var suffix "$variant"`"
         additional_packages="`resolve_variant_var additional_packages "$variant"`"
         additional_php_packages="`resolve_variant_var additional_php_packages "$variant"`"
