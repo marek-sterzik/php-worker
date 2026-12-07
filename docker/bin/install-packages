@@ -1,0 +1,55 @@
+#!/bin/bash
+
+set -e
+
+help=""
+php_packages=()
+
+options="`getopt -o hp: --long help --long php: -- "$@"`"
+
+if [ "$?" -eq "0" ]; then
+    eval set -- "$options"
+    while [ "$1" != "--" ]; do
+        case "$1" in
+        --help|-h)
+            help="1";;
+        --php|-p)
+            php_packages+=("$2")
+            shift;;
+        *)
+            invalid=1;;
+        esac
+        shift
+    done
+    shift
+else
+    invalid=1
+fi
+
+if [ -n "$help" ]; then
+    echo "usage: $0 [--php <php-package> ...] <package>" 1>&2
+    echo "Install debian packages" 1>&2
+    echo 1>&2
+    echo "options:" 1>&2
+    echo "  -p --php <php-package>  install package php<version>-<php-package>" 1>&2
+    echo "arguments:" 1>&2
+    echo "  <package>               install regular debian package" 1>&2
+    exit 0
+fi
+
+if [ -n "$invalid" ]; then
+    echo "Error: invalid options" 1>&2
+    echo "Use: \"$0 --help\" for help" 1>&2
+    exit 1
+fi
+
+packages=("$@")
+for phppackage in "${php_packages[@]}"; do
+    packages+="php$PHPVER-$phppackage"
+done
+
+apt-get -y update
+apt-get -y update -o APT::Key::GPGVCommand=1
+apt-get -y install -- "${packages[@]}"
+
+rm -rf /var/lib/apt/lists/*
